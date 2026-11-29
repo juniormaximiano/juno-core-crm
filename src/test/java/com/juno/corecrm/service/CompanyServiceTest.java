@@ -11,7 +11,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -66,7 +65,6 @@ public class CompanyServiceTest {
     void findCompanyByNameNotFound() {
 
 
-
         when(companyRepository.findByCompanyNameContainingIgnoreCase("Teste")).thenReturn(List.of());
         List<CompanyResponseDTO> newList = companyservice.findByCompanyName("Teste");
 
@@ -75,6 +73,29 @@ public class CompanyServiceTest {
         verify(companyRepository).findByCompanyNameContainingIgnoreCase("Teste");
     }
 
+    @Test
+    void shouldFindCompanyByClientName() {
 
+        Company company = new Company();
+        company.setIdCompany(1L);
+
+
+        company.setClientName("Junior");
+        company.setCompanyName("Maximiano Lab");
+        company.setPhone("4140028922");
+        company.setEmail("maximius@gmail.com");
+
+
+        when(companyRepository.findByClientNameContainingIgnoreCase("Junior")).thenReturn(List.of(company));
+        List<CompanyResponseDTO> result = companyservice.findCompanyByClientName("Junior");
+        assertEquals(1, result.size());
+        assertEquals("Junior", result.get(0).clientName());
+        assertEquals("Maximiano Lab", result.get(0).companyName());
+        assertEquals("maximius@gmail.com", result.get(0).email());
+        assertEquals("4140028922", result.get(0).phone());
+
+        verify(companyRepository).findByClientNameContainingIgnoreCase("Junior");
+
+    }
 
 }
