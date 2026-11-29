@@ -62,6 +62,19 @@ public class CompanyServiceTest {
     }
 
 
+    @Test
+    void findCompanyByNameNotFound() {
+
+
+
+        when(companyRepository.findByCompanyNameContainingIgnoreCase("Teste")).thenReturn(List.of());
+        List<CompanyResponseDTO> newList = companyservice.findByCompanyName("Teste");
+
+        assertTrue(newList.isEmpty());
+
+        verify(companyRepository).findByCompanyNameContainingIgnoreCase("Teste");
+    }
+
 
 
 }
