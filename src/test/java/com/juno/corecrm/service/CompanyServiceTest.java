@@ -3,6 +3,7 @@ package com.juno.corecrm.service;
 import com.juno.corecrm.domain.entity.Company;
 import com.juno.corecrm.dto.company.CompanyRequestDTO;
 import com.juno.corecrm.dto.company.CompanyResponseDTO;
+import com.juno.corecrm.exception.ResourceNotFoundException;
 import com.juno.corecrm.repository.CompanyRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -10,9 +11,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -45,4 +49,19 @@ public class CompanyServiceTest {
 
 
     }
+
+    @Test
+    void findCompanyById() {
+
+        when(companyRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> companyservice.findCompanyById(99L));
+
+        verify(companyRepository).findById(99L);
+
+    }
+
+
+
+
 }
