@@ -59,6 +59,16 @@ public class ContactService {
         return convertToDTO(contactSearched);
     }
 
+    public List<ContactResponseDTO> findContactsByCompanyId(Long companyId) {
+        if (!companyRepository.existsById(companyId)) {
+            throw new ResourceNotFoundException("Company not found");
+        }
+
+        return contactRepository.findAllByCompany_IdCompany(companyId).stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
     public ContactResponseDTO updateContact(Long id, ContactRequestDTO request) {
 
         Contact contact = contactRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Contact not found"));
@@ -99,14 +109,5 @@ public class ContactService {
 
         return allContacts.stream().map(this::convertToDTO).toList();
     }
-
-    public ContactResponseDTO findById(Long id) {
-
-        Contact contactSearched = contactRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Contact not found"));
-
-        return convertToDTO(contactSearched);
-
-    }
-
 
 }

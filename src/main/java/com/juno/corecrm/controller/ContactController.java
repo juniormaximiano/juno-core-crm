@@ -35,14 +35,14 @@ public class ContactController {
     public ContactResponseDTO findContactById(
             @PathVariable Long contactId
     ) {
-        return contactService.findById(contactId);
+        return contactService.findContactById(contactId);
     }
 
     @GetMapping("/company/{companyId}")
-    public ContactResponseDTO findContactsBycompany(
+    public List<ContactResponseDTO> findContactsByCompany(
             @PathVariable Long companyId
     ) {
-        return contactService.findContactById(companyId);
+        return contactService.findContactsByCompanyId(companyId);
     }
 
     @PutMapping("/{contactId}")

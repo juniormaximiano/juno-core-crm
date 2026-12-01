@@ -164,6 +164,7 @@ curl -X POST http://localhost:8080/companies \
 | --- | --- | --- |
 | `POST` | `/contacts/company/{companyId}` | Cria um contato associado à empresa indicada |
 | `GET` | `/contacts` | Lista todos os contatos |
+| `GET` | `/contacts/company/{companyId}` | Lista os contatos da empresa |
 | `GET` | `/contacts/{contactId}` | Busca um contato pelo ID |
 | `PUT` | `/contacts/{contactId}` | Atualiza os dados editáveis do contato |
 | `PATCH` | `/contacts/{contactId}/deactivate` | Desativa o contato |
@@ -193,7 +194,7 @@ Exemplo de resposta:
 }
 ```
 
-**Observação sobre a rota de consulta por empresa:** o código também registra `GET /contacts/company/{companyId}`, mas atualmente trata o valor de `companyId` como ID de contato e retorna um único contato. Portanto, essa rota ainda não lista os contatos associados a uma empresa.
+Se a empresa existir sem contatos, a consulta retorna `200 OK` com `[]`. Se a empresa não existir, retorna `404 Not Found`.
 
 ## Validação e erros
 
