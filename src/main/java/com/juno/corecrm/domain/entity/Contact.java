@@ -87,7 +87,7 @@ public class Contact {
         if (!(obj instanceof Contact other)) return false;
 
         Long id = getId();
-        return id != null && id.equals(getId());
+        return id != null && id.equals(other.getId());
 
 
     }

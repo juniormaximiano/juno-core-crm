@@ -104,7 +104,7 @@ public class Company {
         if (!(obj instanceof Company other)) return false;
 
         Long id = getIdCompany();
-        return id != null && id.equals(getIdCompany());
+        return id != null && id.equals(other.getIdCompany());
     }
 
 }
