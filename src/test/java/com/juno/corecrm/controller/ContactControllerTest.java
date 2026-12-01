@@ -54,6 +54,23 @@ class ContactControllerTest {
     }
 
     @Test
+    void listsActiveContacts() throws Exception {
+        Company company = new Company();
+        company.setIdCompany(7L);
+        Contact contact = new Contact();
+        contact.setId(42L);
+        contact.setActive(true);
+        contact.setCompany(company);
+        when(contactRepository.findAllByActiveTrue()).thenReturn(List.of(contact));
+
+        mvc.perform(get("/contacts/active"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].idContact").value(42))
+                .andExpect(jsonPath("$[0].active").value(true));
+    }
+
+    @Test
     void returnsEmptyListWhenCompanyHasNoContacts() throws Exception {
         when(companyRepository.existsById(7L)).thenReturn(true);
         when(contactRepository.findAllByCompany_IdCompany(7L)).thenReturn(List.of());

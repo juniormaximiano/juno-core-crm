@@ -110,4 +110,10 @@ public class ContactService {
         return allContacts.stream().map(this::convertToDTO).toList();
     }
 
+    public List<ContactResponseDTO> findActiveContacts() {
+        return contactRepository.findAllByActiveTrue().stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
 }

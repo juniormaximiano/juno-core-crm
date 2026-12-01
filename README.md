@@ -164,6 +164,7 @@ curl -X POST http://localhost:8080/companies \
 | --- | --- | --- |
 | `POST` | `/contacts/company/{companyId}` | Cria um contato associado à empresa indicada |
 | `GET` | `/contacts` | Lista todos os contatos |
+| `GET` | `/contacts/active` | Lista os contatos ativos |
 | `GET` | `/contacts/company/{companyId}` | Lista os contatos da empresa |
 | `GET` | `/contacts/{contactId}` | Busca um contato pelo ID |
 | `PUT` | `/contacts/{contactId}` | Atualiza os dados editáveis do contato |

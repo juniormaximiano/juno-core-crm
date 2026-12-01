@@ -8,4 +8,6 @@ import java.util.List;
 public interface ContactRepository extends JpaRepository<Contact, Long> {
 
     List<Contact> findAllByCompany_IdCompany(Long companyId);
+
+    List<Contact> findAllByActiveTrue();
 }

@@ -31,6 +31,11 @@ public class ContactController {
         return contactService.listAllContacts();
     }
 
+    @GetMapping("/active")
+    public List<ContactResponseDTO> findAllActiveContacts() {
+        return contactService.findActiveContacts();
+    }
+
     @GetMapping("/{contactId}")
     public ContactResponseDTO findContactById(
             @PathVariable Long contactId
