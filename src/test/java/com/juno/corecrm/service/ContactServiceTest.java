@@ -23,7 +23,7 @@ import static org.mockito.ArgumentMatchers.any;
 
 
 @ExtendWith(MockitoExtension.class)
-public class ContactServiceClass {
+public class ContactServiceTest {
 
     @Mock
     ContactRepository contactRepository;
@@ -45,7 +45,7 @@ public class ContactServiceClass {
         when(contactRepository.save(any(Contact.class)))
                 .thenAnswer(inv -> {
                     Contact saved = inv.getArgument(0);
-                    saved.setId(1L);
+                    saved.setId(42L);
                     return saved;
                 });
 
@@ -58,6 +58,8 @@ public class ContactServiceClass {
 
         ContactResponseDTO res = contactService.createContact(1L, req);
 
+        assertEquals(42L, res.idContact());
+        assertEquals(1L, res.idCompany());
         assertEquals("Junior", res.name());
         assertEquals("CEO", res.role());
         assertEquals("13131231", res.phone());
@@ -67,8 +69,6 @@ public class ContactServiceClass {
         verify(companyRepository).findById(1L);
         verify(contactRepository).save(any(Contact.class));
     }
-
-
 
 
 }
