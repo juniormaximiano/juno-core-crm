@@ -4,6 +4,7 @@ import com.juno.corecrm.domain.entity.Company;
 import com.juno.corecrm.domain.entity.Contact;
 import com.juno.corecrm.dto.contact.ContactRequestDTO;
 import com.juno.corecrm.dto.contact.ContactResponseDTO;
+import com.juno.corecrm.exception.ResourceNotFoundException;
 import com.juno.corecrm.repository.CompanyRepository;
 import com.juno.corecrm.repository.ContactRepository;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import static org.mockito.Mockito.when;
 
 
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 
@@ -70,5 +72,55 @@ public class ContactServiceTest {
         verify(contactRepository).save(any(Contact.class));
     }
 
+    @Test
+    void refusesToCreateContactForMissingCompany() {
+        when(companyRepository.findById(1L)).thenReturn(Optional.empty());
+        ContactRequestDTO request = new ContactRequestDTO("Ana", "Compras", "ana@example.com", "12345678");
 
+        assertThrows(ResourceNotFoundException.class, () -> contactService.createContact(1L, request));
+
+        verifyNoInteractions(contactRepository);
+    }
+
+    @Test
+    void updatesContactWithoutChangingCompany() {
+        Contact contact = existingContact();
+        Company company = contact.getCompany();
+        when(contactRepository.findById(42L)).thenReturn(Optional.of(contact));
+        when(contactRepository.save(contact)).thenReturn(contact);
+        ContactRequestDTO request = new ContactRequestDTO("Ana", "Compras", "ana@example.com", "12345678");
+
+        ContactResponseDTO result = contactService.updateContact(42L, request);
+
+        assertEquals(new ContactResponseDTO(42L, "Ana", "Compras", "ana@example.com", "12345678", true, 1L), result);
+        assertSame(company, contact.getCompany());
+        verify(contactRepository).save(contact);
+    }
+
+    @Test
+    void persistsContactDeactivation() {
+        Contact contact = existingContact();
+        when(contactRepository.findById(42L)).thenReturn(Optional.of(contact));
+        when(contactRepository.save(contact)).thenAnswer(invocation -> {
+            Contact saved = invocation.getArgument(0);
+            assertFalse(saved.isActive());
+            return saved;
+        });
+
+        ContactResponseDTO result = contactService.deactivateContact(42L);
+
+        assertFalse(result.active());
+        assertEquals(1L, result.idCompany());
+        verify(contactRepository).save(contact);
+    }
+
+    private Contact existingContact() {
+        Company company = new Company();
+        company.setIdCompany(1L);
+        Contact contact = new Contact();
+        contact.setId(42L);
+        contact.setActive(true);
+        contact.setCompany(company);
+        return contact;
+    }
 }
