@@ -228,6 +228,8 @@ Com a aplicação em execução:
 
 ## Testes
 
+O teste de inicialização usa H2 em memória. A suíte roda sem um servidor MySQL local.
+
 Execute os testes automatizados com:
 
 ```powershell
