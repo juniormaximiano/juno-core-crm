@@ -213,6 +213,8 @@ O tratamento global retorna erros no formato:
 | HTTP | Situação | Mensagem típica |
 | --- | --- | --- |
 | `400 Bad Request` | Campo obrigatório ausente ou vazio | `Validation error` |
+| `400 Bad Request` | Corpo JSON ausente ou inválido | `Invalid request body` |
+| `400 Bad Request` | ID de rota não numérico | `Invalid request parameter` |
 | `404 Not Found` | Empresa ou contato não encontrado | `Company not found` / `Contact not found` |
 | `500 Internal Server Error` | Erro não tratado | `Internal server error` |
 

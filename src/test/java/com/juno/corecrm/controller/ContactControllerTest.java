@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -17,6 +18,7 @@ import java.util.List;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -68,6 +70,30 @@ class ContactControllerTest {
         mvc.perform(get("/contacts/company/{companyId}", 7L))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Company not found"));
+
+        verifyNoInteractions(contactRepository);
+    }
+
+    @Test
+    void returnsBadRequestForMalformedJson() throws Exception {
+        mvc.perform(post("/contacts/company/{companyId}", 7L)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Invalid request body"))
+                .andExpect(jsonPath("$.timestamp").exists());
+
+        verifyNoInteractions(companyRepository, contactRepository);
+    }
+
+    @Test
+    void returnsBadRequestForNonNumericId() throws Exception {
+        mvc.perform(get("/contacts/{contactId}", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.message").value("Invalid request parameter"))
+                .andExpect(jsonPath("$.timestamp").exists());
 
         verifyNoInteractions(contactRepository);
     }
