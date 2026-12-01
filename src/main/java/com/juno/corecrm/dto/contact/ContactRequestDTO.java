@@ -1,5 +1,6 @@
 package com.juno.corecrm.dto.contact;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 
 public record ContactRequestDTO(
@@ -11,6 +12,7 @@ public record ContactRequestDTO(
         String role,
 
         @NotBlank
+        @Email
         String email,
 
         @NotBlank

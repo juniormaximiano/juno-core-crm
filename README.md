@@ -198,7 +198,7 @@ Se a empresa existir sem contatos, a consulta retorna `200 OK` com `[]`. Se a em
 
 ## Validação e erros
 
-Os campos de texto dos pedidos de empresa (`clientName`, `companyName`, `email`, `phone`) e de contato (`name`, `role`, `email`, `phone`) usam `@NotBlank`. A validação garante que não estejam vazios; não há validação específica de formato de e-mail no código atual.
+Os campos de texto dos pedidos de empresa (`clientName`, `companyName`, `email`, `phone`) e de contato (`name`, `role`, `email`, `phone`) usam `@NotBlank`. O campo `email` também usa `@Email` para validar o formato na criação e na atualização.
 
 O tratamento global retorna erros no formato:
 
@@ -212,7 +212,7 @@ O tratamento global retorna erros no formato:
 
 | HTTP | Situação | Mensagem típica |
 | --- | --- | --- |
-| `400 Bad Request` | Campo obrigatório ausente ou vazio | `Validation error` |
+| `400 Bad Request` | Campo obrigatório ausente ou vazio, ou e-mail inválido | `Validation error` |
 | `400 Bad Request` | Corpo JSON ausente ou inválido | `Invalid request body` |
 | `400 Bad Request` | ID de rota não numérico | `Invalid request parameter` |
 | `404 Not Found` | Empresa ou contato não encontrado | `Company not found` / `Contact not found` |
