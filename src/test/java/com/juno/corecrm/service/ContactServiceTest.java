@@ -13,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.mockito.Mockito.when;
@@ -102,6 +103,23 @@ public class ContactServiceTest {
         when(contactRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> contactService.deactivateContact(99L));
+    }
+
+    @Test
+    void listsActiveContactsAsResponseDtos() {
+        Contact activeContact = existingContact();
+        activeContact.setName("Ana");
+        activeContact.setRole("Compras");
+        activeContact.setEmail("ana@example.com");
+        activeContact.setPhone("12345678");
+        when(contactRepository.findAllByActiveTrue()).thenReturn(List.of(activeContact));
+
+        List<ContactResponseDTO> result = contactService.findActiveContacts();
+
+        assertEquals(List.of(new ContactResponseDTO(
+                42L, "Ana", "Compras", "ana@example.com", "12345678", true, 1L
+        )), result);
+        verify(contactRepository).findAllByActiveTrue();
     }
 
     @Test
