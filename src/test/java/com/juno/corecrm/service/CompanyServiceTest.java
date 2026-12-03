@@ -74,6 +74,36 @@ public class CompanyServiceTest {
     }
 
     @Test
+    void deactivatesCompanyWithoutDeletingIt() {
+        Company company = new Company();
+        company.setIdCompany(1L);
+        company.setActive(true);
+        when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
+        when(companyRepository.save(company)).thenReturn(company);
+
+        CompanyResponseDTO result = companyservice.deactivateCompany(1L);
+
+        assertFalse(result.activeCompany());
+        verify(companyRepository).save(company);
+    }
+
+    @Test
+    void listsActiveCompanies() {
+        Company activeCompany = new Company();
+        activeCompany.setIdCompany(1L);
+        activeCompany.setCompanyName("Acme");
+        activeCompany.setActive(true);
+        when(companyRepository.findAllByActiveTrue()).thenReturn(List.of(activeCompany));
+
+        List<CompanyResponseDTO> result = companyservice.findActiveCompanies();
+
+        assertEquals(1, result.size());
+        assertEquals("Acme", result.get(0).companyName());
+        assertTrue(result.get(0).activeCompany());
+        verify(companyRepository).findAllByActiveTrue();
+    }
+
+    @Test
     void shouldFindCompanyByClientName() {
 
         Company company = new Company();
