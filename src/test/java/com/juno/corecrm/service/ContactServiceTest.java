@@ -83,6 +83,28 @@ public class ContactServiceTest {
     }
 
     @Test
+    void refusesToFindMissingContact() {
+        when(contactRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> contactService.findContactById(99L));
+    }
+
+    @Test
+    void refusesToUpdateMissingContact() {
+        when(contactRepository.findById(99L)).thenReturn(Optional.empty());
+        ContactRequestDTO request = new ContactRequestDTO("Ana", "Compras", "ana@example.com", "12345678");
+
+        assertThrows(ResourceNotFoundException.class, () -> contactService.updateContact(99L, request));
+    }
+
+    @Test
+    void refusesToDeactivateMissingContact() {
+        when(contactRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> contactService.deactivateContact(99L));
+    }
+
+    @Test
     void updatesContactWithoutChangingCompany() {
         Contact contact = existingContact();
         Company company = contact.getCompany();
