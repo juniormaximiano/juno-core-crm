@@ -2,7 +2,7 @@
 
 API REST para gerenciar empresas e contatos associados a elas. O serviço oferece operações de cadastro, consulta, atualização e desativação, com persistência em MySQL.
 
-> **Status:** em desenvolvimento (`0.0.1-SNAPSHOT`)
+> **Versão:** 1.0.0
 
 ## Sumário
 
@@ -52,16 +52,16 @@ Empresas e contatos são desativados logicamente: a API altera o estado ativo, s
 
 ### Banco de dados
 
-A configuração padrão aponta para `localhost:3306/crmdatabase`. Crie esse banco antes de iniciar a aplicação:
+A configuração padrão aponta para `localhost:3306/juno_core_crm`. Crie esse banco antes de iniciar a aplicação:
 
 ```sql
-CREATE DATABASE crmdatabase;
+CREATE DATABASE juno_core_crm;
 ```
 
-A aplicação lê as propriedades de `src/main/resources/application.properties`. Informe credenciais válidas para o seu MySQL. Para não gravar credenciais no arquivo, você pode defini-las no ambiente. No PowerShell:
+A aplicação lê as propriedades de `src/main/resources/application.properties`. O arquivo versionado contém apenas valores locais padrão; informe credenciais válidas para o seu MySQL por variáveis de ambiente. No PowerShell:
 
 ```powershell
-$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/crmdatabase"
+$env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/juno_core_crm"
 $env:SPRING_DATASOURCE_USERNAME = "seu_usuario"
 $env:SPRING_DATASOURCE_PASSWORD = "sua_senha"
 ```
@@ -69,14 +69,12 @@ $env:SPRING_DATASOURCE_PASSWORD = "sua_senha"
 No Bash:
 
 ```bash
-export SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3306/crmdatabase"
+export SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3306/juno_core_crm"
 export SPRING_DATASOURCE_USERNAME="seu_usuario"
 export SPRING_DATASOURCE_PASSWORD="sua_senha"
 ```
 
-O Hibernate está configurado com `spring.jpa.hibernate.ddl-auto=update`: ele atualiza o esquema ao iniciar. `spring.jpa.show-sql=true` também imprime SQL nos logs. Para produção, revise essas opções e use uma estratégia controlada de migração de banco.
-
-> Há também um arquivo `application-example.properties`, que usa o nome de banco `juno_core_crm`. A configuração efetivamente carregada por padrão é `application.properties` (`crmdatabase`).
+O Hibernate está configurado com `spring.jpa.hibernate.ddl-auto=update` para facilitar a primeira execução. Para ambientes de produção, adote migrações versionadas e altere essa opção para `validate` antes de operar dados reais.
 
 ## Executar a aplicação
 

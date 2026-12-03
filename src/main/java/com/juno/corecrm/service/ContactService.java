@@ -12,12 +12,11 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 @Service
-
 public class ContactService {
 
-  private final  CompanyRepository companyRepository;
+    private final CompanyRepository companyRepository;
 
-  private final  ContactRepository contactRepository;
+    private final ContactRepository contactRepository;
 
     public ContactService(CompanyRepository companyRepository, ContactRepository contactRepository) {
         this.companyRepository = companyRepository;
@@ -72,8 +71,6 @@ public class ContactService {
     public ContactResponseDTO updateContact(Long id, ContactRequestDTO request) {
 
         Contact contact = contactRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Contact not found"));
-
-        contact.setId(id);
 
         contact.setName(request.name());
 

@@ -10,9 +10,9 @@
 	</parent>
 	<groupId>com.juno</groupId>
 	<artifactId>juno-core-crm</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<version>1.0.0</version>
+	<name>Juno Core CRM</name>
+	<description>API REST para gerenciamento de empresas e contatos.</description>
 	<url/>
 	<licenses>
 		<license/>
