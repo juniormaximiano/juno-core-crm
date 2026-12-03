@@ -4,12 +4,15 @@ import com.juno.corecrm.dto.company.CompanyRequestDTO;
 import com.juno.corecrm.dto.company.CompanyResponseDTO;
 import com.juno.corecrm.service.CompanyService;
 import jakarta.validation.Valid;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/companies")
+@Tag(name = "Empresas", description = "Cadastro e gerenciamento de empresas")
 public class CompanyController {
 
     private final CompanyService companyService;
@@ -19,6 +22,7 @@ public class CompanyController {
     }
 
     @PostMapping
+    @Operation(summary = "Cria uma empresa")
     public CompanyResponseDTO createCompany(
             @Valid @RequestBody CompanyRequestDTO companyRequestDTO
     ) {
@@ -26,11 +30,13 @@ public class CompanyController {
     }
 
     @GetMapping
+    @Operation(summary = "Lista todas as empresas")
     public List<CompanyResponseDTO> getAllCompanies() {
         return companyService.getAllCompanies();
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Busca uma empresa pelo ID")
     public CompanyResponseDTO getCompanyById(
              @PathVariable Long id
     ) {
@@ -38,6 +44,7 @@ public class CompanyController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Atualiza os dados de uma empresa")
     public CompanyResponseDTO updateCompany(
             @PathVariable Long id,
             @Valid @RequestBody CompanyRequestDTO companyRequestDTO
@@ -46,6 +53,7 @@ public class CompanyController {
     }
 
     @PatchMapping("/{id}/deactivate")
+    @Operation(summary = "Desativa uma empresa")
     public CompanyResponseDTO deactivateCompany(
             @PathVariable Long id
     ) {
@@ -53,6 +61,7 @@ public class CompanyController {
     }
 
     @GetMapping("/search")
+    @Operation(summary = "Busca empresas por nome do cliente ou da empresa")
     public List<CompanyResponseDTO> searchCompanies(
             @RequestParam(required = false) String name,
             @RequestParam(required = false) String companyName
@@ -69,6 +78,7 @@ public class CompanyController {
     }
 
     @GetMapping("/active")
+    @Operation(summary = "Lista as empresas ativas")
     public List<CompanyResponseDTO> findAllActiveCompanies() {
         return companyService.findActiveCompanies();
     }
