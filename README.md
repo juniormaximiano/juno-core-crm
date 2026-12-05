@@ -84,18 +84,20 @@ O Hibernate está configurado com `spring.jpa.hibernate.ddl-auto=update` para fa
 
 ## Executar com Docker Compose
 
-Copie `.env` para `.env` e substitua os valores de exemplo por senhas locais. O arquivo `.env` é ignorado pelo Git; não coloque nele credenciais usadas em outros ambientes.
+Copie o arquivo de exemplo para `.env` e substitua os valores de exemplo por senhas locais. O arquivo `.env` é ignorado pelo Git; não coloque nele credenciais usadas em outros ambientes.
 
 ```powershell
 Copy-Item .env.example .env
-docker compose up --build
+# Edite .env e substitua os valores MYSQL_PASSWORD e MYSQL_ROOT_PASSWORD.
+docker compose up --build -d
 ```
 
 No Bash:
 
 ```bash
-cp .env .env
-docker compose up --build
+cp .env.example .env
+# Edite .env e substitua os valores MYSQL_PASSWORD e MYSQL_ROOT_PASSWORD.
+docker compose up --build -d
 ```
 
 Depois da inicialização:
@@ -105,6 +107,8 @@ Depois da inicialização:
 - MySQL no host: `localhost:3307`
 
 As senhas de `.env` são marcadores para desenvolvimento local. Troque-as antes de iniciar e não reutilize senhas reais. A configuração atual não inclui autenticação de usuários e não deve ser exposta diretamente à internet.
+
+Para parar os serviços sem apagar os dados do MySQL, execute `docker compose down` na raiz do projeto. Os dados ficam no volume Docker `mysql_data`.
 
 ## Executar a aplicação sem Docker
 
@@ -252,7 +256,7 @@ Erros de validação incluem `field` e `message` em cada item de `errors`. Exemp
 | `400 Bad Request` | Corpo JSON ausente ou inválido | `Invalid request body` |
 | `400 Bad Request` | ID de rota não numérico | `Invalid request parameter` |
 | `404 Not Found` | Empresa ou contato não encontrado | `Company not found` / `Contact not found` |
-| `409 Conflict` | E-mail já cadastrado ou conflito com os dados existentes | `Email already exists` |
+| `409 Conflict` | E-mail já cadastrado ou conflito com uma restrição dos dados | `Email already exists` / `Request conflicts with existing data` |
 | `500 Internal Server Error` | Erro não tratado | `Internal server error` |
 
 Exceções inesperadas são registradas no log do servidor com stack trace; a resposta HTTP não inclui detalhes internos. E-mails são normalizados para minúsculas e únicos dentro de cada tipo de recurso. A constraint de unicidade exige que a base existente não tenha duplicatas antes da atualização do esquema.

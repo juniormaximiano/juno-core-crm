@@ -5,8 +5,8 @@ services:
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE:-juno_core_crm}
       MYSQL_USER: ${MYSQL_USER:-juno}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Copy .env to .env and set a local password}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Copy .env to .env and set a local root password}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Copy .env.example to .env and set a local password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Copy .env.example to .env and set a local root password}
     ports:
       - "127.0.0.1:3307:3306"
     volumes:
@@ -25,7 +25,7 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-juno_core_crm}
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-juno}
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Copy .env to .env and set a local password}
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:?Copy .env.example to .env and set a local password}
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
