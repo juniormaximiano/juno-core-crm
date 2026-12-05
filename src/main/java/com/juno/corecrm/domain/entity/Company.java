@@ -16,6 +16,7 @@ public class Company {
 
     private String companyName;
 
+    @Column(nullable = false, unique = true)
     private String email;
 
     private String phone;

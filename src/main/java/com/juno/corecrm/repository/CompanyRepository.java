@@ -14,5 +14,8 @@ public interface CompanyRepository extends JpaRepository<Company, Long> {
 
     List<Company> findAllByActiveTrue();
 
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCaseAndIdCompanyNot(String email, Long idCompany);
 
 }

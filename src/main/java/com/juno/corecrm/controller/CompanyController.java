@@ -3,9 +3,12 @@ package com.juno.corecrm.controller;
 import com.juno.corecrm.dto.company.CompanyRequestDTO;
 import com.juno.corecrm.dto.company.CompanyResponseDTO;
 import com.juno.corecrm.service.CompanyService;
-import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -31,8 +34,10 @@ public class CompanyController {
 
     @GetMapping
     @Operation(summary = "Lista todas as empresas")
-    public List<CompanyResponseDTO> getAllCompanies() {
-        return companyService.getAllCompanies();
+    public Page<CompanyResponseDTO> getAllCompanies(
+            @PageableDefault(size = 20, sort = "companyName") Pageable pageable
+    ) {
+        return companyService.getAllCompanies(pageable);
     }
 
     @GetMapping("/{id}")

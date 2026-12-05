@@ -3,9 +3,12 @@ package com.juno.corecrm.controller;
 import com.juno.corecrm.dto.contact.ContactRequestDTO;
 import com.juno.corecrm.dto.contact.ContactResponseDTO;
 import com.juno.corecrm.service.ContactService;
-import jakarta.validation.Valid;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -32,8 +35,10 @@ public class ContactController {
 
     @GetMapping
     @Operation(summary = "Lista todos os contatos")
-    public List<ContactResponseDTO> findAllContacts() {
-        return contactService.listAllContacts();
+    public Page<ContactResponseDTO> findAllContacts(
+            @PageableDefault(size = 20, sort = "name") Pageable pageable
+    ) {
+        return contactService.listAllContacts(pageable);
     }
 
     @GetMapping("/active")
