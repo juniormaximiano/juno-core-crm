@@ -1,6 +1,6 @@
 # Juno Core CRM
 
-API REST para gerenciar empresas e contatos associados a elas. O serviço oferece operações de cadastro, consulta, atualização e desativação, com persistência em MySQL.
+API REST e interface web para gerenciar empresas e contatos associados a elas. O serviço oferece operações de cadastro, consulta, atualização e desativação, com persistência em MySQL.
 
 > **Versão:** 1.0.0
 
@@ -10,12 +10,14 @@ API REST para gerenciar empresas e contatos associados a elas. O serviço oferec
 - [Tecnologias](#tecnologias)
 - [Pré-requisitos](#pré-requisitos)
 - [Configuração](#configuração)
-- [Executar a aplicação](#executar-a-aplicação)
+- [Executar com Docker Compose](#executar-com-docker-compose)
+- [Executar a aplicação sem Docker](#executar-a-aplicação-sem-docker)
 - [Rotas da API](#rotas-da-api)
   - [Health check](#health-check)
   - [Empresas](#empresas)
   - [Contatos](#contatos)
 - [Validação e erros](#validação-e-erros)
+- [Front-end](#front-end)
 - [Documentação OpenAPI](#documentação-openapi)
 - [Testes](#testes)
 - [Organização do código](#organização-do-código)
@@ -41,24 +43,28 @@ Empresas e contatos são desativados logicamente: a API altera o estado ativo, s
 | MySQL Connector/J | Conexão com MySQL |
 | Springdoc OpenAPI | Especificação OpenAPI e Swagger UI |
 | Maven Wrapper | Build e execução sem instalação global do Maven |
+| React + TypeScript + Vite | Interface web para empresas e contatos |
+| Docker Compose | Inicialização local da API, do MySQL e da interface |
 
 ## Pré-requisitos
 
 - JDK 21 instalado e disponível no `PATH`.
-- MySQL em execução e acessível pela aplicação.
+- Docker com Docker Compose, para executar a stack completa.
+- MySQL em execução, se for executar a API sem Docker.
+- Node.js 22.12+ e npm, apenas para executar o front-end fora do Docker.
 - O Maven Wrapper incluído no repositório (`mvnw.cmd` no Windows ou `mvnw` em Linux/macOS).
 
 ## Configuração
 
 ### Banco de dados
 
-A configuração padrão aponta para `localhost:3306/juno_core_crm`. Crie esse banco antes de iniciar a aplicação:
+A aplicação exige URL, usuário e senha do banco por variáveis de ambiente. Não há credenciais padrão no arquivo versionado. Para MySQL local:
 
 ```sql
 CREATE DATABASE juno_core_crm;
 ```
 
-A aplicação lê as propriedades de `src/main/resources/application.properties`. O arquivo versionado contém apenas valores locais padrão; informe credenciais válidas para o seu MySQL por variáveis de ambiente. No PowerShell:
+A aplicação lê as propriedades de `src/main/resources/application.properties`. No PowerShell:
 
 ```powershell
 $env:SPRING_DATASOURCE_URL = "jdbc:mysql://localhost:3306/juno_core_crm"
@@ -76,7 +82,31 @@ export SPRING_DATASOURCE_PASSWORD="sua_senha"
 
 O Hibernate está configurado com `spring.jpa.hibernate.ddl-auto=update` para facilitar a primeira execução. Para ambientes de produção, adote migrações versionadas e altere essa opção para `validate` antes de operar dados reais.
 
-## Executar a aplicação
+## Executar com Docker Compose
+
+Copie `.env` para `.env` e substitua os valores de exemplo por senhas locais. O arquivo `.env` é ignorado pelo Git; não coloque nele credenciais usadas em outros ambientes.
+
+```powershell
+Copy-Item .env.example .env
+docker compose up --build
+```
+
+No Bash:
+
+```bash
+cp .env .env
+docker compose up --build
+```
+
+Depois da inicialização:
+
+- Interface web: `http://localhost:3000`
+- API: `http://localhost:8080`
+- MySQL no host: `localhost:3307`
+
+As senhas de `.env` são marcadores para desenvolvimento local. Troque-as antes de iniciar e não reutilize senhas reais. A configuração atual não inclui autenticação de usuários e não deve ser exposta diretamente à internet.
+
+## Executar a aplicação sem Docker
 
 Execute a partir da raiz do repositório.
 
@@ -113,7 +143,7 @@ Os exemplos usam `http://localhost:8080` como endereço base. Os corpos de cria�
 | Método | Rota | Descrição |
 | --- | --- | --- |
 | `POST` | `/companies` | Cria uma empresa |
-| `GET` | `/companies` | Lista todas as empresas |
+| `GET` | `/companies?page=0&size=20` | Lista empresas paginadas |
 | `GET` | `/companies/{id}` | Busca uma empresa pelo ID |
 | `PUT` | `/companies/{id}` | Substitui os dados editáveis da empresa |
 | `PATCH` | `/companies/{id}/deactivate` | Desativa a empresa |
@@ -127,10 +157,10 @@ As buscas são parciais e ignoram diferenças entre maiúsculas e minúsculas. S
 
 ```json
 {
-  "clientName": "Ana Silva",
-  "companyName": "Acme Ltda.",
-  "email": "ana@acme.example",
-  "phone": "+55 11 99999-0000"
+  "clientName": "Pessoa Exemplo",
+  "companyName": "Empresa Exemplo Ltda.",
+  "email": "contato@example.com",
+  "phone": "+55 11 00000-0000"
 }
 ```
 
@@ -139,10 +169,10 @@ Exemplo de resposta:
 ```json
 {
   "idCompany": 1,
-  "clientName": "Ana Silva",
-  "companyName": "Acme Ltda.",
-  "email": "ana@acme.example",
-  "phone": "+55 11 99999-0000",
+  "clientName": "Pessoa Exemplo",
+  "companyName": "Empresa Exemplo Ltda.",
+  "email": "contato@example.com",
+  "phone": "+55 11 00000-0000",
   "activeCompany": true,
   "createdAt": "2026-11-29"
 }
@@ -153,7 +183,7 @@ Exemplo de resposta:
 ```bash
 curl -X POST http://localhost:8080/companies \
   -H "Content-Type: application/json" \
-  -d '{"clientName":"Ana Silva","companyName":"Acme Ltda.","email":"ana@acme.example","phone":"+55 11 99999-0000"}'
+  -d '{"clientName":"Pessoa Exemplo","companyName":"Empresa Exemplo Ltda.","email":"contato@example.com","phone":"+55 11 00000-0000"}'
 ```
 
 ### Contatos
@@ -161,7 +191,7 @@ curl -X POST http://localhost:8080/companies \
 | Método | Rota | Descrição |
 | --- | --- | --- |
 | `POST` | `/contacts/company/{companyId}` | Cria um contato associado à empresa indicada |
-| `GET` | `/contacts` | Lista todos os contatos |
+| `GET` | `/contacts?page=0&size=20` | Lista contatos paginados |
 | `GET` | `/contacts/active` | Lista os contatos ativos |
 | `GET` | `/contacts/company/{companyId}` | Lista os contatos da empresa |
 | `GET` | `/contacts/{contactId}` | Busca um contato pelo ID |
@@ -172,10 +202,10 @@ curl -X POST http://localhost:8080/companies \
 
 ```json
 {
-  "name": "Carlos Souza",
+  "name": "Contato Exemplo",
   "role": "Compras",
-  "email": "carlos@acme.example",
-  "phone": "+55 11 98888-0000"
+  "email": "compras@example.com",
+  "phone": "+55 11 00000-0001"
 }
 ```
 
@@ -184,16 +214,20 @@ Exemplo de resposta:
 ```json
 {
   "idContact": 1,
-  "name": "Carlos Souza",
+  "name": "Contato Exemplo",
   "role": "Compras",
-  "email": "carlos@acme.example",
-  "phone": "+55 11 98888-0000",
+  "email": "compras@example.com",
+  "phone": "+55 11 00000-0001",
   "active": true,
   "idCompany": 1
 }
 ```
 
 Se a empresa existir sem contatos, a consulta retorna `200 OK` com `[]`. Se a empresa não existir, retorna `404 Not Found`.
+
+As rotas principais de listagem aceitam `page` (começa em `0`), `size` (20 por padrão, máximo 100) e `sort`. Por exemplo: `/companies?page=0&size=10&sort=companyName,asc`. A resposta contém `content`, `number`, `totalPages` e `totalElements`, além dos metadados de paginação do Spring.
+
+As rotas `/companies/active`, `/companies/search`, `/contacts/active` e `/contacts/company/{companyId}` continuam retornando listas sem paginação.
 
 ## Validação e erros
 
@@ -205,9 +239,12 @@ O tratamento global retorna erros no formato:
 {
   "status": 404,
   "message": "Company not found",
-  "timestamp": "2026-11-29T12:00:00"
+  "timestamp": "2026-11-29T12:00:00",
+  "errors": []
 }
 ```
+
+Erros de validação incluem `field` e `message` em cada item de `errors`. Exemplo: `{"status":400,"message":"Validation error","errors":[{"field":"email","message":"must be a well-formed email address"}]}`.
 
 | HTTP | Situação | Mensagem típica |
 | --- | --- | --- |
@@ -215,7 +252,22 @@ O tratamento global retorna erros no formato:
 | `400 Bad Request` | Corpo JSON ausente ou inválido | `Invalid request body` |
 | `400 Bad Request` | ID de rota não numérico | `Invalid request parameter` |
 | `404 Not Found` | Empresa ou contato não encontrado | `Company not found` / `Contact not found` |
+| `409 Conflict` | E-mail já cadastrado ou conflito com os dados existentes | `Email already exists` |
 | `500 Internal Server Error` | Erro não tratado | `Internal server error` |
+
+Exceções inesperadas são registradas no log do servidor com stack trace; a resposta HTTP não inclui detalhes internos. E-mails são normalizados para minúsculas e únicos dentro de cada tipo de recurso. A constraint de unicidade exige que a base existente não tenha duplicatas antes da atualização do esquema.
+
+## Front-end
+
+O front-end React/TypeScript lista, cadastra e desativa empresas e contatos. Para desenvolvimento separado, suba primeiro a API em `localhost:8080` e execute:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+O Vite encaminha chamadas `/api` para a API local. No Docker Compose, o Nginx faz esse encaminhamento sem abrir CORS para qualquer origem.
 
 ## Documentação OpenAPI
 
