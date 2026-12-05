@@ -31,6 +31,8 @@ build/
 
 ### VS Code ###
 .vscode/
+frontend/node_modules/
+frontend/dist/
 
 ### Application config ###
 src/main/resources/application.properties
@@ -41,7 +43,7 @@ src/main/resources/application.yaml
 ### Environment files ###
 .env
 .env.*
-!.env.example
+!/.env.example
 
 ### Logs ###
 logs/
