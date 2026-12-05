@@ -13,7 +13,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 class JunoCoreCrmApplicationTests {
 
 	@Test
-	void contextLoads() {
+	void startsApplicationContextWithInMemoryDatabase() {
 	}
 
 }

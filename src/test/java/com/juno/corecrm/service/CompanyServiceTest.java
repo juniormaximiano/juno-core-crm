@@ -16,7 +16,6 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,51 +23,46 @@ import static org.mockito.Mockito.when;
 public class CompanyServiceTest {
 
     @Mock
-    CompanyRepository companyRepository;
+    private CompanyRepository companyRepository;
 
     @InjectMocks
-    CompanyService companyservice;
+    private CompanyService companyService;
 
     @Test
-    void createCompany() {
+    void createsCompanyAndReturnsResponse() {
         when(companyRepository.save(any(Company.class))).thenAnswer(inv -> {
             Company saved = inv.getArgument(0);
             saved.setIdCompany(1L);
             return saved;
         });
 
-        CompanyRequestDTO req = new CompanyRequestDTO("Junior", "Maximiano Lab", "maximius@gmail.com", "4140028922");
-        CompanyResponseDTO res = companyservice.createCompany(req);
-        assertEquals("Maximiano Lab", res.companyName());
-        assertEquals("Junior", res.clientName());
-        assertEquals("4140028922", res.phone());
-        assertEquals("maximius@gmail.com", res.email());
-        assertTrue(res.activeCompany());
+        CompanyRequestDTO request = new CompanyRequestDTO("Pessoa Exemplo", "Empresa Exemplo", "contato@example.com", "0000000000");
+        CompanyResponseDTO result = companyService.createCompany(request);
+        assertEquals("Empresa Exemplo", result.companyName());
+        assertEquals("Pessoa Exemplo", result.clientName());
+        assertEquals("0000000000", result.phone());
+        assertEquals("contato@example.com", result.email());
+        assertTrue(result.activeCompany());
         verify(companyRepository).save(any(Company.class));
-
-
     }
 
     @Test
-    void findCompanyById() {
+    void throwsNotFoundWhenCompanyIdDoesNotExist() {
 
         when(companyRepository.findById(99L)).thenReturn(Optional.empty());
 
-        assertThrows(ResourceNotFoundException.class, () -> companyservice.findCompanyById(99L));
+        assertThrows(ResourceNotFoundException.class, () -> companyService.findCompanyById(99L));
 
         verify(companyRepository).findById(99L);
 
     }
 
-
     @Test
-    void findCompanyByNameNotFound() {
-
-
+    void returnsEmptyListWhenCompanyNameDoesNotMatch() {
         when(companyRepository.findByCompanyNameContainingIgnoreCase("Teste")).thenReturn(List.of());
-        List<CompanyResponseDTO> newList = companyservice.findByCompanyName("Teste");
+        List<CompanyResponseDTO> result = companyService.findByCompanyName("Teste");
 
-        assertTrue(newList.isEmpty());
+        assertTrue(result.isEmpty());
 
         verify(companyRepository).findByCompanyNameContainingIgnoreCase("Teste");
     }
@@ -81,50 +75,47 @@ public class CompanyServiceTest {
         when(companyRepository.findById(1L)).thenReturn(Optional.of(company));
         when(companyRepository.save(company)).thenReturn(company);
 
-        CompanyResponseDTO result = companyservice.deactivateCompany(1L);
+        CompanyResponseDTO result = companyService.deactivateCompany(1L);
 
         assertFalse(result.activeCompany());
         verify(companyRepository).save(company);
     }
 
     @Test
-    void listsActiveCompanies() {
+    void listsCompaniesReturnedAsActive() {
         Company activeCompany = new Company();
         activeCompany.setIdCompany(1L);
         activeCompany.setCompanyName("Acme");
         activeCompany.setActive(true);
         when(companyRepository.findAllByActiveTrue()).thenReturn(List.of(activeCompany));
 
-        List<CompanyResponseDTO> result = companyservice.findActiveCompanies();
+        List<CompanyResponseDTO> result = companyService.findActiveCompanies();
 
         assertEquals(1, result.size());
         assertEquals("Acme", result.get(0).companyName());
         assertTrue(result.get(0).activeCompany());
         verify(companyRepository).findAllByActiveTrue();
     }
-
     @Test
-    void shouldFindCompanyByClientName() {
+    void findsCompaniesByClientName() {
 
         Company company = new Company();
         company.setIdCompany(1L);
+        company.setClientName("Pessoa Exemplo");
+        company.setCompanyName("Empresa Exemplo");
+        company.setPhone("0000000000");
+        company.setEmail("contato@example.com");
 
 
-        company.setClientName("Junior");
-        company.setCompanyName("Maximiano Lab");
-        company.setPhone("4140028922");
-        company.setEmail("maximius@gmail.com");
-
-
-        when(companyRepository.findByClientNameContainingIgnoreCase("Junior")).thenReturn(List.of(company));
-        List<CompanyResponseDTO> result = companyservice.findCompanyByClientName("Junior");
+        when(companyRepository.findByClientNameContainingIgnoreCase("Pessoa Exemplo")).thenReturn(List.of(company));
+        List<CompanyResponseDTO> result = companyService.findCompanyByClientName("Pessoa Exemplo");
         assertEquals(1, result.size());
-        assertEquals("Junior", result.get(0).clientName());
-        assertEquals("Maximiano Lab", result.get(0).companyName());
-        assertEquals("maximius@gmail.com", result.get(0).email());
-        assertEquals("4140028922", result.get(0).phone());
+        assertEquals("Pessoa Exemplo", result.get(0).clientName());
+        assertEquals("Empresa Exemplo", result.get(0).companyName());
+        assertEquals("contato@example.com", result.get(0).email());
+        assertEquals("0000000000", result.get(0).phone());
 
-        verify(companyRepository).findByClientNameContainingIgnoreCase("Junior");
+        verify(companyRepository).findByClientNameContainingIgnoreCase("Pessoa Exemplo");
 
     }
 

@@ -16,29 +16,26 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.List;
 import java.util.Optional;
 
-import static org.mockito.Mockito.when;
-
-
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class ContactServiceTest {
 
     @Mock
-    ContactRepository contactRepository;
+    private ContactRepository contactRepository;
 
     @Mock
-    CompanyRepository companyRepository;
+    private CompanyRepository companyRepository;
 
     @InjectMocks
-    ContactService contactService;
+    private ContactService contactService;
 
     @Test
-    void createContact() {
+    void createsContactAndReturnsResponse() {
         Company cmp = new Company();
         cmp.setIdCompany(1L);
 
@@ -53,20 +50,20 @@ public class ContactServiceTest {
                 });
 
         ContactRequestDTO req = new ContactRequestDTO(
-                "Junior",
+                "Pessoa Exemplo",
                 "CEO",
-                "Junior@Gmail.com",
-                "13131231"
+                "Contato@Example.com",
+                "00000000"
         );
 
         ContactResponseDTO res = contactService.createContact(1L, req);
 
         assertEquals(42L, res.idContact());
         assertEquals(1L, res.idCompany());
-        assertEquals("Junior", res.name());
+        assertEquals("Pessoa Exemplo", res.name());
         assertEquals("CEO", res.role());
-        assertEquals("13131231", res.phone());
-        assertEquals("Junior@Gmail.com", res.email());
+        assertEquals("00000000", res.phone());
+        assertEquals("contato@example.com", res.email());
         assertTrue(res.active());
 
         verify(companyRepository).findById(1L);
@@ -74,7 +71,7 @@ public class ContactServiceTest {
     }
 
     @Test
-    void refusesToCreateContactForMissingCompany() {
+    void throwsNotFoundWhenCreatingContactForMissingCompany() {
         when(companyRepository.findById(1L)).thenReturn(Optional.empty());
         ContactRequestDTO request = new ContactRequestDTO("Ana", "Compras", "ana@example.com", "12345678");
 
@@ -84,14 +81,14 @@ public class ContactServiceTest {
     }
 
     @Test
-    void refusesToFindMissingContact() {
+    void throwsNotFoundWhenContactDoesNotExist() {
         when(contactRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> contactService.findContactById(99L));
     }
 
     @Test
-    void refusesToUpdateMissingContact() {
+    void throwsNotFoundWhenUpdatingMissingContact() {
         when(contactRepository.findById(99L)).thenReturn(Optional.empty());
         ContactRequestDTO request = new ContactRequestDTO("Ana", "Compras", "ana@example.com", "12345678");
 
@@ -99,7 +96,7 @@ public class ContactServiceTest {
     }
 
     @Test
-    void refusesToDeactivateMissingContact() {
+    void throwsNotFoundWhenDeactivatingMissingContact() {
         when(contactRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> contactService.deactivateContact(99L));
@@ -138,7 +135,7 @@ public class ContactServiceTest {
     }
 
     @Test
-    void persistsContactDeactivation() {
+    void deactivatesContactAndPersistsTheChange() {
         Contact contact = existingContact();
         when(contactRepository.findById(42L)).thenReturn(Optional.of(contact));
         when(contactRepository.save(contact)).thenAnswer(invocation -> {
